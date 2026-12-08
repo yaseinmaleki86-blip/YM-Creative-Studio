@@ -1,7 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {templates,recommend,wrapWords,fitText} from '../src/engine.mjs';
-test('25 unique initial templates',()=>{const t=templates();assert.equal(t.length,25);assert.equal(new Set(t.map(x=>x.id)).size,25);});
+import test from 'node:test';import assert from 'node:assert/strict';import {templates,recommend,wrapWords,fitText,suggestions} from '../src/engine.mjs';
+test('500 unique generated templates',()=>{const t=templates();assert.equal(t.length,500);assert.equal(new Set(t.map(x=>x.id)).size,500);});
 test('recommendation uses checklist for multiline',()=>assert.equal(recommend('سلام','یک\nدو\nسه')[0].kind,'checklist'));
 test('ten candidates',()=>assert.equal(recommend('عنوان','متن').length,10));
 test('wrap words',()=>assert.deepEqual(wrapWords('one two three',s=>s.length,7),['one two','three']));
 test('long word wrapping',()=>assert.deepEqual(wrapWords('abcdef',s=>s.length,3),['abc','def']));
 test('fit and reject overflow',()=>{assert.equal(fitText('hello',(s,z)=>s.length*z,100,100,20,10).ok,true);assert.equal(fitText('a '.repeat(100),(s,z)=>s.length*z,20,10,20,10).ok,false);});
+test('20 families and 5 distinct arrangements per family',()=>{const b=templates();assert.equal(new Set(b.map(t=>t.family)).size,20);for(const family of new Set(b.map(t=>t.family))){const g=b.filter(t=>t.family===family);assert.equal(g.length,25);assert.equal(new Set(g.map(t=>t.layout)).size,5);assert.equal(new Set(g.map(t=>JSON.stringify([t.layout,t.padding,t.titleRatio,t.rail]))).size,25);}});
+test('keyword ranking',()=>assert.equal(recommend('تعرفه طراحی سایت','متن')[0].family,'price'));
+test('suggests splitting long text and sourcing statistics',()=>{const s=suggestions('آموزش','متن '.repeat(150)+' ۲۰٪','');assert.ok(s.some(x=>x.includes('اسلاید')));assert.ok(s.some(x=>x.includes('منبع')));});
