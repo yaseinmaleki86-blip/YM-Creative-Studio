@@ -1,0 +1,24 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {templates,recommend} from './engine.mjs';
+import {render,sizes,type Draft,type Template} from './render';
+import './style.css';
+const initial:Draft={title:'چرا سایت برای کسب‌وکار مهم است؟',body:'محصولات خود را در یک ویترین مستقل معرفی کنید.\nثبت سفارش را ساده‌تر کنید.\nاطلاعات تماس و خدمات را همیشه در دسترس قرار دهید.',tip:'سایت مکمل شبکه اجتماعی است.',ratio:'4:5',handle:''};
+const bank=templates();
+function load():Draft{try{const d=JSON.parse(localStorage.getItem('ym-draft')||'null');if(!d)return initial;return {...initial,...Object.fromEntries(Object.keys(initial).filter(k=>typeof d[k]==='string').map(k=>[k,d[k]]))};}catch{return initial;}}
+function App(){
+ const [draft,setDraft]=useState<Draft>(load),[selected,setSelected]=useState<Template>(bank[0]),[choices,setChoices]=useState<Template[]>(bank.slice(0,10)),[all,setAll]=useState(false),[issues,setIssues]=useState<string[]>([]),[status,setStatus]=useState(''),[format,setFormat]=useState('png');
+ const canvas=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{if(canvas.current){const r=render(canvas.current,draft,selected);setIssues(r.issues);}try{localStorage.setItem('ym-draft',JSON.stringify(draft));}catch{setStatus('ذخیره محلی در دسترس نیست.');}},[draft,selected]);
+ const field=(k:keyof Draft,v:string)=>setDraft(prev=>({...prev,[k]:v}));
+ function generate(){const result=recommend(draft.title,draft.body);setChoices(result);setSelected(result[0]);setAll(false);setStatus('۱۰ طرح بر اساس طول متن و تعداد نکته پیشنهاد شد. موتور قواعد محلی فعال است.');}
+ function download(){if(!canvas.current||issues.length)return;canvas.current.toBlob(blob=>{if(!blob){setStatus('خطا در خروجی تصویر');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='YM-'+selected.id+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},format==='jpg'?'image/jpeg':'image/png',.95);}
+ return <><header><div className="brand"><img src={new URL('./logo.svg',import.meta.url).href} alt="YM"/><div><b>YM Creative Studio</b><small>استودیوی طراحی محتوای دیجیتال</small></div></div><span className="mode">بدون API پولی · نسخه ۰.۱</span></header>
+ <main><section className="hero"><small>استودیوی اختصاصی برند YM</small><h1>متن تو، طراحی ما.</h1><p>موضوع یا محتوای آموزشی را وارد کن و طرح مناسب بگیر.</p></section>
+ <div className="workspace"><section className="panel editor"><h2>۱. متن پست</h2><label>عنوان<input value={draft.title} onChange={e=>field('title',e.target.value)}/></label><label>متن آموزشی<textarea rows={7} value={draft.body} onChange={e=>field('body',e.target.value)}/></label><label>نکته طلایی یا دعوت به اقدام<input value={draft.tip} onChange={e=>field('tip',e.target.value)}/></label><details><summary>تنظیمات حرفه‌ای</summary><label>نام کاربری یا فوتر<input value={draft.handle} onChange={e=>field('handle',e.target.value)}/></label><label>ابعاد<select value={draft.ratio} onChange={e=>field('ratio',e.target.value)}>{Object.entries(sizes).map(([k,v])=><option key={k} value={k}>{k} — {v.join(' × ')}</option>)}</select></label><label>فرمت<select value={format} onChange={e=>setFormat(e.target.value)}><option value="png">PNG</option><option value="jpg">JPEG</option></select></label></details><button className="gold" onClick={generate}>۲. ساخت هوشمند طرح</button><button className="secondary" onClick={download} disabled={!!issues.length}>۳. دانلود تصویر</button><p role="status">{status}</p></section>
+ <section className="panel preview"><div className="row"><h2>پیش‌نمایش زنده</h2><small>{selected.id}</small></div><canvas ref={canvas} aria-label="پیش‌نمایش پست"/>{issues.map((s,i)=><p className="warning" key={i}>{s}</p>)}<p className="muted">تصویر خروجی دقیقاً از همین بوم ساخته می‌شود. در صورت طولانی بودن متن، دانلود مسدود می‌شود.</p></section></div>
+ <section className="panel library"><div className="row"><h2>{all?'بانک ۲۵ قالب اولیه':'طرح‌های پیشنهادی'}</h2><button className="secondary" onClick={()=>setAll(!all)}>{all?'پیشنهادها':'نمایش همه'}</button></div><div className="tiles">{(all?bank:choices).map(t=><button key={t.id} className={'tile '+(selected.id===t.id?'active':'')} onClick={()=>setSelected(t)}><Thumbnail t={t}/><span>{t.id} · {({editorial:'آموزشی',split:'دوستونه',quote:'نکته',checklist:'چک‌لیست',minimal:'مینیمال'} as Record<string,string>)[t.kind]}</span></button>)}</div></section>
+ </main><footer>YM Creative Studio · موتور قواعد محلی · بدون ارسال متن به سرویس بیرونی</footer></>;
+}
+function Thumbnail({t}:{t:Template}){const ref=useRef<HTMLCanvasElement>(null);useEffect(()=>{if(ref.current)render(ref.current,{...initial,ratio:'4:5'},t)},[t]);return <canvas ref={ref} aria-label={'نمونه '+t.id}/>;}
+createRoot(document.getElementById('root')!).render(<App/>);
