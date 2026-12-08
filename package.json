@@ -1,6 +1,6 @@
 {
   "name": "ym-creative-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "@fontsource/vazirmatn": "^5.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.0",

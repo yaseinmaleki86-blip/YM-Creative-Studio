@@ -20,7 +20,7 @@ export function render(canvas:HTMLCanvasElement,d:Draft,t:Template,scale=1){
  const issues:string[]=[];
  function block(text:string,x:number,y:number,bw:number,bh:number,max:number,min:number,color:string,bold:boolean,align:'right'|'center'='right'){
   if(!text.trim())return;
-  const font=(s:number)=>(bold?'700 ':'400 ')+s+'px Tahoma, Arial, sans-serif';
+  const font=(s:number)=>(bold?'700 ':'400 ')+s+'px Vazirmatn, Tahoma, Arial, sans-serif';
   const fit=fitText(text,(str:string,s:number)=>{c.font=font(s);return c.measureText(str).width;},bw,bh,max,min);
   if(!fit.ok){issues.push('متن طولانی است؛ متن را کوتاه کنید یا به چند اسلاید تقسیم کنید.');return;}
   c.font=font(fit.size);c.fillStyle=color;c.direction='rtl';c.textAlign=align;c.textBaseline='top';
@@ -63,6 +63,6 @@ export function render(canvas:HTMLCanvasElement,d:Draft,t:Template,scale=1){
   block(content,p+28,bodyY+20,full-56,bodyH-40,48,30,'#F7F5EF',false);
  }
  if(tipH){const y=foot-tipH;c.fillStyle='#30271a';c.fillRect(p,y,w-2*p,tipH);c.strokeStyle=a;c.strokeRect(p,y,w-2*p,tipH);block(d.tip,p+24,y+18,w-2*p-48,tipH-36,42,28,'#F4D88A',true);}
- c.fillStyle=a;c.fillRect(p,foot+18,w-2*p,1);c.textAlign='center';c.direction='rtl';c.font='24px Tahoma, Arial';c.textBaseline='middle';const footer=d.handle||'YM  •  DIGITAL STUDIO';if(c.measureText(footer).width>w-2*p)issues.push('متن فوتر بیش از حد طولانی است.');else c.fillText(footer,w/2,foot+45);
+ c.fillStyle=a;c.fillRect(p,foot+18,w-2*p,1);c.textAlign='center';c.direction='rtl';c.font='24px Vazirmatn, Tahoma, Arial';c.textBaseline='middle';const footer=d.handle||'YM  •  DIGITAL STUDIO';if(c.measureText(footer).width>w-2*p)issues.push('متن فوتر بیش از حد طولانی است.');else c.fillText(footer,w/2,foot+45);
  return {ok:issues.length===0,issues};
 }

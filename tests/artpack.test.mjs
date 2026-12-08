@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validatePack,rankArt,containRect,schema} from '../src/artpack.mjs';
+const t={id:'a',name:'A',ratio:'4:5',image:'data:image/jpeg;base64,AAAA',bakedLogo:false,title:[.1,.1,.8,.1],body:[.1,.3,.8,.4],tip:[.1,.8,.8,.05],footer:[.1,.9,.8,.05],titleColor:'#F4D88A',align:'right'};
+test('accepts valid artwork metadata',()=>assert.equal(validatePack({schema,templates:[t]}).templates.length,1));
+test('rejects duplicate ids, non-image URLs and out of bounds',()=>{assert.throws(()=>validatePack({schema,templates:[t,t]}));assert.throws(()=>validatePack({schema,templates:[{...t,image:'https://x'}]}));assert.throws(()=>validatePack({schema,templates:[{...t,body:[.9,0,.5,.5]}]}));});
+test('preserves artwork aspect ratio',()=>assert.deepEqual(containRect(100,200,300,300),{x:75,y:0,w:150,h:300}));
+test('ranks larger text slots higher for long content',()=>assert.equal(rankArt([{...t,id:'small',body:[.1,.3,.3,.2]},t],'title','text'.repeat(100))[0].id,'a'));
